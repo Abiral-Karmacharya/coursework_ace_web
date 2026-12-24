@@ -1,0 +1,72 @@
+# Lints, builds and tests the website image, then publishes it to the GitHub
+# container registry as ghcr.io/<owner>/<repo>. Uses only the built-in token.
+name: Publish image
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Lint
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run lint
+
+      - name: Build image
+        run: |
+          # Image names must be lowercase.
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            -t "$image:latest" -t "$image:$GITHUB_SHA" .
+
+      # /subscriptions also proves that the database works.
+      - name: Test image
+        run: |
+          docker run -d --name test -p 127.0.0.1:18080:3000 "$IMAGE:latest"
+          if ! curl -fsS -o /dev/null --retry 15 --retry-delay 2 --retry-all-errors \
+            http://127.0.0.1:18080/subscriptions; then
+            docker logs test
+            exit 1
+          fi
+
+      - name: Publish image
+        shell: bash # turns on pipefail, which attempt() relies on
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Retries, and shows the last error on the run's summary page.
+          attempt() {
+            for try in 1 2 3; do
+              if "$@" 2>&1 | tee out.log; then return 0; fi
+              sleep $((try * 5))
+            done
+            echo "::error::$1 $2 failed: $(tail -n 3 out.log | tr '\n' ' ')"
+            return 1
+          }
+          login() { echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin; }
+          attempt login ghcr.io
+          attempt docker push "$IMAGE:latest"
+          attempt docker push "$IMAGE:$GITHUB_SHA"
