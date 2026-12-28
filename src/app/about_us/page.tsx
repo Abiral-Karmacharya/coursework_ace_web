@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ButtonLink, Container, PageHeader, SectionHeading } from "@/components/ui";
-import { company, departments, products, story } from "@/data/site";
+import { company, departments, products, story, team } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "About us",
@@ -68,7 +68,26 @@ export default function AboutUsPage() {
         </Container>
       </section>
 
-      <section className="py-16">
+      <section aria-labelledby="team-title" className="border-t border-ink-100 py-16 sm:py-20">
+        <Container>
+          <SectionHeading
+            id="team-title"
+            eyebrow="Who we are"
+            title="Meet the team"
+            lead="The people to know at ACE, and what they look after."
+          />
+          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {team.map((member) => (
+              <li key={member.name} className="rounded-lg border border-ink-200 bg-white p-6">
+                <h3 className="text-h3 font-semibold text-ink-900">{member.name}</h3>
+                <p className="mt-1 text-body text-ink-600">{member.role}</p>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
+
+      <section className="border-t border-ink-100 py-16">
         <Container className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-lead text-ink-700">Ready to run ACE on your own servers?</p>
           <ButtonLink href="/subscriptions">View plans</ButtonLink>

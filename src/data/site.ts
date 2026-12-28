@@ -41,6 +41,11 @@ export interface Department {
   description: string;
 }
 
+export interface TeamMember {
+  name: string;
+  role: string;
+}
+
 export interface Download {
   id: ProductId;
   name: string;
@@ -284,6 +289,14 @@ export const departments: Department[] = [
     name: "Finance",
     description: "Handles subscriptions, invoicing, payroll and financial planning.",
   },
+];
+
+export const team: TeamMember[] = [
+  { name: "Anjesh Shrestha", role: "Helpdesk" },
+  { name: "Sampana Shrestha", role: "Finance" },
+  { name: "Alice Basnet", role: "HR" },
+  { name: "Biliva Gaihre", role: "Admin" },
+  { name: "Abiral Karmacharya", role: "Lead Developer" },
 ];
 
 // ---------------------------------------------------------------------------

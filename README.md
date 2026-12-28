@@ -15,7 +15,7 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS and SQLite through
 | `/signup`        | Create an account                                                     |
 | `/login`         | Log in                                                                |
 | `/subscriptions` | Shows the plans. Logged-in users can choose, switch or cancel one     |
-| `/about_us`      | Company story and departments                                         |
+| `/about_us`      | Company story, departments and team                                   |
 | `/downloads`     | Visible to everyone. Downloading needs a login and an active subscription |
 
 Logging out is a server action. Files are served by `/api/downloads/[id]`,
